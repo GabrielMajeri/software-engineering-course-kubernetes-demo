@@ -1,7 +1,8 @@
-# DevSecOps, CI/CD & Kubernetes — Hands-On Lab Repo
+# DevSecOps, CI/CD & Kubernetes Demo
 
-Companion repository for **Inginerie Software — Lecture 7 (DevSecOps)**.
-Everything we ran live during the lecture is included here so you can spin up a real multi-node Kubernetes cluster on your own laptop (using **Docker** or **Podman**), break things safely, and clean everything up when you're done—no cloud account or credit card required.
+This repository contains the source files for the live demo from the **Software Engineering** (_Inginerie Software_) course, **Lecture 7 (DevSecOps)**.
+
+Everything we ran live during the lecture is included here so you can spin up a real multi-node Kubernetes cluster on your own laptop (using **kind** + **Docker** or **Podman**), break things safely, and clean everything up when you're done. No cloud account or credit card required!
 
 ---
 
