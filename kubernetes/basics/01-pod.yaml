@@ -1,0 +1,21 @@
+# Step 1: A standalone Pod (the smallest deployable unit in Kubernetes).
+# Ephemeral by design: if you delete it, Kubernetes will NOT recreate it.
+apiVersion: v1
+
+kind: Pod
+
+metadata:
+  name: hello-pod
+  labels:
+    app: hello-pod
+
+spec:
+  containers:
+    - name: nginx
+      image: nginx:1.27-alpine
+      ports:
+        - containerPort: 80
+      resources:
+        requests:
+          cpu: 50m
+          memory: 64Mi

@@ -1,0 +1,7 @@
+.offline-cache/
+*.tar
+*.tgz
+*.kubeconfig
+.directory
+.DS_Store
+/tmp/

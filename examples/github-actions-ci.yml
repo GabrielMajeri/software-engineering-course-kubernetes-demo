@@ -1,0 +1,55 @@
+# Starter GitHub Actions workflow for your semester project.
+# Copy this file to `.github/workflows/ci.yml` in your repository and customize
+# the build/test commands for your language/framework (Node.js, Python, Java, Go, etc.).
+
+name: CI & Container Security
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  test-build-scan:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      # Replace this step with your project's actual test command
+      - name: Run automated tests
+        run: |
+          echo "Replace with e.g. 'npm ci && npm test', 'pytest', or 'mvn test'"
+
+      - name: Log in to GitHub Container Registry (ghcr.io)
+        if: github.event_name == 'push'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build OCI container image (immutable SHA tag)
+        run: |
+          IMAGE="ghcr.io/${{ github.repository_owner }}/${{ github.event.repository.name }}"
+          docker build -t "${IMAGE,,}:${{ github.sha }}" .
+
+      - name: Scan container image for CVEs with Trivy
+        uses: aquasecurity/trivy-action@0.36.0
+        with:
+          image-ref: ghcr.io/${{ github.repository_owner }}/${{ github.event.repository.name }}:${{ github.sha }}
+          format: table
+          severity: CRITICAL,HIGH
+          exit-code: "1"
+
+      - name: Push verified image on main
+        if: github.event_name == 'push'
+        run: |
+          IMAGE="ghcr.io/${{ github.repository_owner }}/${{ github.event.repository.name }}"
+          docker push "${IMAGE,,}:${{ github.sha }}"

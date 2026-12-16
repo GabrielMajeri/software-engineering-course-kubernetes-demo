@@ -1,0 +1,33 @@
+# Simulates a compromised non-cart workload inside the cluster.
+# Uses a distinct label (app: rogue-adservice) so it does not intercept real adservice traffic,
+# while demonstrating lateral movement to redis-cart before a NetworkPolicy is applied.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: rogue-adservice
+  namespace: default
+  labels:
+    app: rogue-adservice
+spec:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+  containers:
+    - name: toolbox
+      image: busybox:1.37
+      command: ["sh", "-c", "sleep infinity"]
+      securityContext:
+        privileged: false
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop:
+            - ALL
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
+        limits:
+          cpu: 50m
+          memory: 32Mi

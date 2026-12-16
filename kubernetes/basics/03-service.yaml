@@ -1,0 +1,22 @@
+# Step 3: A NodePort Service gives a stable internal DNS name ("hello-svc")
+# and exposes port 30080 on cluster nodes (mapped to localhost:8081 in kind-config-basics.yaml).
+# Unlike `kubectl port-forward`, hitting NodePort routes through kube-proxy and
+# genuinely load-balances across all Pods matching app: hello-app.
+apiVersion: v1
+
+kind: Service
+
+metadata:
+  name: hello-svc
+
+spec:
+  type: NodePort
+
+  selector:
+    app: hello-app
+
+  ports:
+    - name: http
+      port: 80
+      targetPort: 80
+      nodePort: 30080

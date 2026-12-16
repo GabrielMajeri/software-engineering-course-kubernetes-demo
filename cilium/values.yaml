@@ -1,0 +1,26 @@
+# Cilium Helm values for kind + Hubble observability UI
+ipam:
+  mode: kubernetes
+
+# Keep standard kube-proxy for maximum compatibility across Podman/Docker and Linux kernels,
+# while Cilium handles CNI networking, eBPF NetworkPolicies, and Hubble observability.
+kubeProxyReplacement: false
+
+operator:
+  replicas: 1
+
+hubble:
+  enabled: true
+  relay:
+    enabled: true
+  ui:
+    enabled: true
+  metrics:
+    enabled:
+      - dns:query
+      - drop
+      - tcp
+      - flow
+      - port-distribution
+      - icmp
+      - httpV2

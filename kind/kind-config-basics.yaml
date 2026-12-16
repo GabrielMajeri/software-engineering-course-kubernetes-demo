@@ -1,0 +1,17 @@
+# Part 1: Vanilla Kubernetes cluster (default kindnet CNI) for exploring
+# Nodes, Pods, Deployments, Services, and Headlamp.
+# Maps host port 8081 -> NodePort 30080 so Service load balancing works in your browser.
+kind: Cluster
+
+apiVersion: kind.x-k8s.io/v1alpha4
+
+name: lecture-basics
+
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - containerPort: 30080
+        hostPort: 8081
+        protocol: TCP
+  - role: worker
+  - role: worker

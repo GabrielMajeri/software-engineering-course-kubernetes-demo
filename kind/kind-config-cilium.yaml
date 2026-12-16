@@ -1,0 +1,17 @@
+# Part 2: Kubernetes cluster with default CNI disabled so Cilium + Hubble
+# can provide eBPF networking, observability, and zero-trust NetworkPolicies.
+kind: Cluster
+
+apiVersion: kind.x-k8s.io/v1alpha4
+
+name: lecture-demo
+
+networking:
+  disableDefaultCNI: true
+  podSubnet: "10.244.0.0/16"
+  serviceSubnet: "10.96.0.0/12"
+
+nodes:
+  - role: control-plane
+  - role: worker
+  - role: worker

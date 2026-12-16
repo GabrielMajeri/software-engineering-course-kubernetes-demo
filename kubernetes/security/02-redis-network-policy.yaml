@@ -1,0 +1,20 @@
+# Part 2, Experiment A: Zero-Trust Network Segmentation with Cilium (eBPF)
+# Locks down redis-cart so ONLY cartservice can connect to TCP port 6379.
+# Any other pod (such as rogue-adservice) will be DROPPED and appear red in Hubble UI.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: lock-down-redis-cart
+  namespace: default
+spec:
+  endpointSelector:
+    matchLabels:
+      app: redis-cart
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app: cartservice
+      toPorts:
+        - ports:
+            - port: "6379"
+              protocol: TCP

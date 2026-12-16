@@ -1,0 +1,73 @@
+# Step 2: ConfigMap + Deployment
+# The ConfigMap configures nginx to display the Pod's hostname and internal IP,
+# and disables HTTP keep-alive (keepalive_timeout 0) so each browser refresh
+# opens a new TCP connection and demonstrates real Service load balancing.
+apiVersion: v1
+
+kind: ConfigMap
+
+metadata:
+  name: hello-nginx-config
+
+data:
+  default.conf: |
+    server {
+        listen 80;
+        keepalive_timeout 0;
+
+        location = /favicon.ico {
+            return 204;
+        }
+
+        location /txt {
+            default_type text/plain;
+            return 200 'Pod: $hostname | IP: $server_addr\n';
+        }
+
+        location / {
+            default_type text/html;
+            return 200 '<!DOCTYPE html><html><body style="font-family:system-ui,sans-serif;padding:2rem;font-size:1.4rem;"><h1>Hello from Kubernetes!</h1><p><b>Pod Name:</b> <code>$hostname</code></p><p><b>Pod IP:</b> <code>$server_addr</code></p></body></html>\n';
+        }
+    }
+
+---
+
+apiVersion: apps/v1
+
+kind: Deployment
+
+metadata:
+  name: hello-app
+  labels:
+    app: hello-app
+
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: hello-app
+
+  template:
+    metadata:
+      labels:
+        app: hello-app
+
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine
+          ports:
+            - containerPort: 80
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/conf.d
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: hello-nginx-config

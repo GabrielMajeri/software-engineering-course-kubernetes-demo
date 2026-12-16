@@ -1,0 +1,26 @@
+# Part 2, Experiment C: Argo CD Application manifest demonstrating GitOps + self-healing.
+# Argo CD continuously watches the Git repository below and reconciles the cluster.
+# With selfHeal: true, any manual `kubectl scale` or `kubectl edit` drift is automatically reverted!
+apiVersion: argoproj.io/v1alpha1
+
+kind: Application
+
+metadata:
+  name: guestbook
+  namespace: argocd
+
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/argoproj/argocd-example-apps.git
+    targetRevision: HEAD
+    path: guestbook
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: guestbook
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
